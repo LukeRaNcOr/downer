@@ -2,6 +2,8 @@
 # and attaches it to the run as "Downer-macOS13" (Actions → this run → Artifacts).
 # Run it from the Actions tab ("Run workflow") or by pushing to the macos13-support branch.
 # Uses no secrets. The ad-hoc signature is for personal use: it is not notarized.
+# Hardened runtime is off: with it on, an ad-hoc signed app (no Team ID) may not load its own
+# ad-hoc signed Sparkle.framework, and macOS kills it at launch ("Library missing").
 name: Build for macOS 13
 
 on:
@@ -43,6 +45,7 @@ jobs:
             -skipPackagePluginValidation -skipMacroValidation \
             ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
+            ENABLE_HARDENED_RUNTIME=NO \
             > "$RUNNER_TEMP/build.log" 2>&1 || {
               echo "::group::Errors"; grep -E "error:" "$RUNNER_TEMP/build.log" | sort -u | head -100; echo "::endgroup::"
               tail -n 80 "$RUNNER_TEMP/build.log"; exit 1; }
@@ -55,6 +58,10 @@ jobs:
           vtool -show-build "$APP/Contents/MacOS/Downer" | grep -E "minos|architecture"
           lipo -archs "$APP/Contents/MacOS/Downer"
           codesign --verify --deep --strict "$APP"
+          # the app must not use the hardened runtime (flags would include "runtime")
+          if codesign -dv "$APP" 2>&1 | grep -E "^CodeDirectory.*flags=.*runtime"; then
+            echo "::error::Hardened runtime is on; the ad-hoc build would not load Sparkle"; exit 1
+          fi
 
       - name: Package
         run: |
