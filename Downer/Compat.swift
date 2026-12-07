@@ -33,9 +33,9 @@ private struct LegacyOnChange<V: Equatable>: ViewModifier {
     let action: (V, V) -> Void
 
     func body(content: Content) -> some View {
-        content.onChangeCompat(of: value) { [value] newValue in
+        content.onChange(of: value, perform: { [value] newValue in
             action(value, newValue)
-        }
+        })
     }
 }
 
