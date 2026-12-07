@@ -969,7 +969,7 @@ private struct ReorderableRow: ViewModifier {
 
     private var hold: some Gesture {
         LongPressGesture(minimumDuration: 0.28)
-            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .global))
+            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: CoordinateSpace.global))
             .onChanged { value in
                 guard case .second(true, let drag) = value else { return }
                 if !isActive { onBegin() }
