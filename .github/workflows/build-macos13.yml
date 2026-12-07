@@ -6,6 +6,12 @@ name: Build for macOS 13
 
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "GitHub Mac to build on (try the other one if a run is never picked up)"
+        type: choice
+        default: macos-26-intel
+        options: [macos-26-intel, macos-26]
   push:
     branches: [macos13-support]
 
@@ -15,7 +21,9 @@ permissions:
 jobs:
   build:
     name: Build Downer.app (macOS 13+)
-    runs-on: macos-26
+    # Intel runners usually have shorter queues than Apple Silicon ones. Either builds a
+    # universal app (Intel + Apple Silicon), so the result is the same.
+    runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
