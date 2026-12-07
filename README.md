@@ -4,7 +4,7 @@
 
 # Downer
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-0074e8?style=flat-square)](LICENSE) ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-F0384A?style=flat-square) ![Liquid Glass](https://img.shields.io/badge/Liquid%20Glass-macOS%2026-30d158?style=flat-square) [![CI](https://img.shields.io/github/actions/workflow/status/dsameendra/Downer/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/dsameendra/Downer/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-0074e8?style=flat-square)](LICENSE) ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-F0384A?style=flat-square) ![Liquid Glass](https://img.shields.io/badge/Liquid%20Glass-macOS%2026-30d158?style=flat-square) [![CI](https://img.shields.io/github/actions/workflow/status/dsameendra/Downer/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/dsameendra/Downer/actions/workflows/ci.yml)
 
 ### Video and audio downloads, native to your Mac.
 
@@ -19,7 +19,7 @@ _No terminal. No browser extension. Just a menu bar icon and a shortcut._
 Downer is a lightweight native app for [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) and
 [`ffmpeg`](https://www.ffmpeg.org). Download video and audio, audio only or video only, pick the quality and format,
 and queue single videos and playlists while something is already downloading. Built for macOS 26 with Liquid Glass,
-and works on macOS 14 and later.
+and works on macOS 13 and later.
 
 <div align="center">
 
@@ -121,7 +121,7 @@ anywhere, press the shortcut, and the popover opens with the link already filled
 
 ## Installation
 
-**You need** macOS 14 or later. Downer uses `yt-dlp` and `ffmpeg`, and recommends `deno` for YouTube; it can install
+**You need** macOS 13 or later. Downer uses `yt-dlp` and `ffmpeg`, and recommends `deno` for YouTube; it can install
 them for you.
 
 1. **Download** the latest `.dmg` from [Releases](https://github.com/dsameendra/Downer/releases/latest), open it and

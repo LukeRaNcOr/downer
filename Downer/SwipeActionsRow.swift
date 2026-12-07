@@ -55,7 +55,7 @@ struct SwipeActionsRow<Content: View>: View {
                 GeometryReader { proxy in
                     Color.clear
                         .onAppear { rowWidth = proxy.size.width }
-                        .onChange(of: proxy.size.width) { _, width in rowWidth = width }
+                        .onChangeCompat(of: proxy.size.width) { _, width in rowWidth = width }
                 }
             )
             .background(TrackpadScrollRegion(handlers: scrollHandlers))
@@ -68,7 +68,7 @@ struct SwipeActionsRow<Content: View>: View {
             .onAppear {
                 driver.onUpdate = { offset = $0 }
             }
-            .onChange(of: isOpen) { _, open in
+            .onChangeCompat(of: isOpen) { _, open in
                 if !open, !panning, !committing, offset < -0.5 { animate(to: 0, velocity: 0) }
             }
     }

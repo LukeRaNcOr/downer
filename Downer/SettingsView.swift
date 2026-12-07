@@ -76,7 +76,7 @@ struct SettingsView: View {
             .padding(.trailing, 12)
             .frame(height: 50)
             .overlay(alignment: .bottom) { Divider().opacity(0.6).padding(.horizontal, 14) }
-            .onChange(of: appearanceRaw) { _, new in AppearanceMode.apply(new) }
+            .onChangeCompat(of: appearanceRaw) { _, new in AppearanceMode.apply(new) }
 
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -439,8 +439,8 @@ struct SettingsView: View {
                     : tool.isRequired ? "exclamationmark.circle.fill" : "plus.circle.fill")
                     .font(.system(size: 11))
                     .foregroundStyle(installed ? Color.green : tool.isRequired ? Color.orange : Color.secondary)
-                    .contentTransition(.symbolEffect(.replace))
-                    .symbolEffect(.bounce, value: installed)
+                    .symbolReplaceTransition()
+                    .symbolBounce(value: installed)
                 Text(statusText(tool, installed: installed, version: st?.version, busy: busy))
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)

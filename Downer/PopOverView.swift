@@ -93,7 +93,7 @@ struct PopOverView: View {
                 HStack(spacing: 8) {
                     Image(systemName: cancels ? "xmark" : (addsToQueue ? "plus" : "arrow.down"))
                         .font(.system(size: 14, weight: .bold))
-                        .contentTransition(.symbolEffect(.replace))
+                        .symbolReplaceTransition()
                     Text(cancels ? "Cancel" : (addsToQueue ? "Add to Queue" : "Download"))
                         .contentTransition(.opacity)
                 }

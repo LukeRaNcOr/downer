@@ -3,7 +3,7 @@
 //  Downer
 //
 //  Liquid Glass tokens and shared components. Real glass on macOS 26+,
-//  a material fallback on macOS 14–15, opaque surfaces when the user
+//  a material fallback on macOS 13–15, opaque surfaces when the user
 //  turns on Reduce Transparency.
 //
 
@@ -138,7 +138,7 @@ struct AmbientBackground: View {
             glowLayer
                 .opacity(glow && !reduceTransparency ? 1 : 0)
         }
-        .motion(.smooth(duration: 0.6), value: glow)
+        .motion(Motion.smoothSpring(0.6), value: glow)
         .ignoresSafeArea()
     }
 
@@ -362,9 +362,9 @@ struct DownloadStatusLine: View {
             Image(systemName: completed ? "checkmark.circle.fill" : "circle.fill")
                 .font(.system(size: completed ? 13 : 7, weight: .semibold))
                 .foregroundStyle(tint)
-                .contentTransition(.symbolEffect(.replace))
-                .symbolEffect(.bounce, value: completions)
-                .symbolEffect(.pulse, isActive: isDownloading)
+                .symbolReplaceTransition()
+                .symbolBounce(value: completions)
+                .symbolPulse(isActive: isDownloading)
                 .frame(width: 14, height: 14)
             Text(status)
                 .font(.system(size: 13))
@@ -390,14 +390,26 @@ struct DownloadStatusLine: View {
 /// One motion language: short, decelerating, never bouncy. Every helper honours
 /// Reduce Motion by dropping movement and keeping a brief fade.
 enum Motion {
-    static let standard = Animation.smooth(duration: 0.3)
-    static let quick = Animation.snappy(duration: 0.2)
-    static let enter = Animation.smooth(duration: 0.45)
+    static let standard = smoothSpring(0.3)
+    static let quick = snappySpring(0.2)
+    static let enter = smoothSpring(0.45)
     static let reduced = Animation.easeInOut(duration: 0.12)
     /// Progress arrives in steps from yt-dlp; a longer ease makes the bar glide between them.
     static let progress = Animation.easeOut(duration: 0.7)
 
     static func standard(reduce: Bool) -> Animation { reduce ? reduced : standard }
+
+    /// `Animation.smooth(duration:)` on macOS 14+; the same critically damped spring on macOS 13.
+    static func smoothSpring(_ duration: Double) -> Animation {
+        if #available(macOS 14.0, *) { return .smooth(duration: duration) }
+        return .spring(response: duration, dampingFraction: 1)
+    }
+
+    /// `Animation.snappy(duration:)` on macOS 14+ (a spring with 0.15 bounce); its equivalent on macOS 13.
+    static func snappySpring(_ duration: Double) -> Animation {
+        if #available(macOS 14.0, *) { return .snappy(duration: duration) }
+        return .spring(response: duration, dampingFraction: 0.85)
+    }
 
     // MARK: Gesture feel (the one place to tune it)
 

@@ -87,7 +87,7 @@ struct QueueTray: View {
                     GeometryReader { proxy in
                         Color.clear
                             .onAppear { dockMeasured(proxy.size.height) }
-                            .onChange(of: proxy.size.height) { _, new in dockMeasured(new) }
+                            .onChangeCompat(of: proxy.size.height) { _, new in dockMeasured(new) }
                     }
                 )
                 .opacity(isTray ? 0 : 1)
@@ -97,10 +97,10 @@ struct QueueTray: View {
         .frame(height: height, alignment: .top)
         .background(TrackpadScrollRegion(handlers: scrollHandlers))
         .downerDockGlass()
-        .onChange(of: height) { _, _ in
+        .onChangeCompat(of: height) { _, _ in
             expansion = min(1, max(0, (height - Self.peek) / (Self.list - Self.peek)))
         }
-        .onChange(of: isTray) { _, tray in
+        .onChangeCompat(of: isTray) { _, tray in
             // the same glass grows into the tray, or shrinks back into the dock
             let current = driver.isRunning ? driver.stop() : height
             height = current
@@ -115,7 +115,7 @@ struct QueueTray: View {
             driver.onUpdate = { height = $0 }
             height = isTray ? (startsOpen ? Self.list : Self.peek) : dockHeight
         }
-        .onChange(of: waiting) { old, new in
+        .onChangeCompat(of: waiting) { old, new in
             // several links need an answer (no card is shown then): open the list so their buttons can be seen
             if new > old, new >= 2, isTray, height < Self.list - 1 { animate(to: Self.list) }
         }
@@ -244,7 +244,7 @@ struct QueueTray: View {
             Circle()
                 .fill(dotColor)
                 .frame(width: 7, height: 7)
-                .symbolEffect(.pulse, isActive: active)
+                .symbolPulse(isActive: active)
             Text(currentTitle)
                 .font(.system(size: 13))
                 .foregroundStyle(.secondary)
@@ -344,26 +344,26 @@ struct QueueTray: View {
             }
             .onPreferenceChange(RowHeightKey.self) { rowHeights = $0 }
             .scrollIndicators(.never)
-            .defaultScrollAnchor(.top)
+            .defaultScrollAnchorTop()
             .mask(
                 LinearGradient(
                     stops: [.init(color: .black, location: 0.9), .init(color: .clear, location: 1)],
                     startPoint: .top, endPoint: .bottom)
             )
-            .onChange(of: reveal > 0.5) { _, open in
+            .onChangeCompat(of: reveal > 0.5) { _, open in
                 // opening the tray brings the video that is downloading into view
                 guard open, let target = scrollTarget else { return }
                 withAnimation(Motion.standard(reduce: reduceMotion)) {
                     proxy.scrollTo(target, anchor: .center)
                 }
             }
-            .onChange(of: scrollTarget) { _, target in
+            .onChangeCompat(of: scrollTarget) { _, target in
                 guard let target, reveal > 0.5 else { return }
                 withAnimation(Motion.standard(reduce: reduceMotion)) {
                     proxy.scrollTo(target, anchor: .center)
                 }
             }
-            .onChange(of: active) { _, nowActive in
+            .onChangeCompat(of: active) { _, nowActive in
                 // when the queue ends, bring the first failure into view
                 guard !nowActive, let failed = firstFailureID else { return }
                 withAnimation(Motion.standard(reduce: reduceMotion)) {
@@ -876,7 +876,7 @@ private struct StateIcon: View {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 22))
                 .foregroundStyle(.green)
-                .symbolEffect(.bounce, value: state)
+                .symbolBounce(value: state)
         case .running:
             ZStack {
                 Circle().stroke(Color.primary.opacity(0.12), lineWidth: 3)

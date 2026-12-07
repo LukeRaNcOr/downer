@@ -4,7 +4,7 @@ Liquid Glass redesign of Downer, approved from the "Downer Liquid Glass" design 
 
 ## Principles
 - Glass is the control layer only: URL field, type selector, toolbar button, bottom dock, Download button. Content (option rows, Save to, Information, Settings groups) sits on flat surfaces, so glass never sits on glass.
-- Real Liquid Glass (`glassEffect`, `GlassEffectContainer`) on macOS 26+. `.ultraThinMaterial` fallback on macOS 14–15. Opaque system colours when Reduce Transparency is on.
+- Real Liquid Glass (`glassEffect`, `GlassEffectContainer`) on macOS 26+. `.ultraThinMaterial` fallback on macOS 13–15. Opaque system colours when Reduce Transparency is on.
 - Red is the identity and is reserved for the primary action, the progress line, and the switch. Everything else is neutral.
 - Native first: system menus, segmented picker, switch, SF Symbols, system text sizes (13 body, 12 caption, 15–16 action).
 

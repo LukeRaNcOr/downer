@@ -14,7 +14,8 @@ import QuartzCore
 final class SpringDriver: NSObject {
     private var spring: CriticallyDampedSpring?
     private var start: CFTimeInterval = 0
-    private var link: CADisplayLink?
+    /// A CADisplayLink on macOS 14+, a 120 Hz timer on macOS 13 (where NSScreen has no display link).
+    private var link: AnyObject?
 
     /// The most recent value handed to `onUpdate`.
     private(set) var value: CGFloat = 0
@@ -28,9 +29,17 @@ final class SpringDriver: NSObject {
         value = origin
         start = CACurrentMediaTime()
         if link == nil {
-            let displayLink = (NSScreen.main ?? NSScreen.screens[0]).displayLink(target: self, selector: #selector(tick(_:)))
-            displayLink.add(to: .main, forMode: .common)
-            link = displayLink
+            if #available(macOS 14.0, *) {
+                let displayLink = (NSScreen.main ?? NSScreen.screens[0]).displayLink(target: self, selector: #selector(tick(_:)))
+                displayLink.add(to: .main, forMode: .common)
+                link = displayLink
+            } else {
+                let timer = Timer(timeInterval: 1.0 / 120.0, repeats: true) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.step() }
+                }
+                RunLoop.main.add(timer, forMode: .common)
+                link = timer
+            }
         }
     }
 
@@ -38,12 +47,22 @@ final class SpringDriver: NSObject {
     @discardableResult
     func stop() -> CGFloat {
         spring = nil
-        link?.invalidate()
+        Self.invalidate(link)
         link = nil
         return value
     }
 
-    @objc private func tick(_ link: CADisplayLink) {
+    private static func invalidate(_ link: AnyObject?) {
+        if let timer = link as? Timer {
+            timer.invalidate()
+        } else if #available(macOS 14.0, *), let displayLink = link as? CADisplayLink {
+            displayLink.invalidate()
+        }
+    }
+
+    @objc private func tick(_ sender: Any) { step() }
+
+    private func step() {
         guard let spring else { stop(); return }
         let t = CACurrentMediaTime() - start
         if spring.isSettled(at: t) {
@@ -58,6 +77,6 @@ final class SpringDriver: NSObject {
     }
 
     deinit {
-        MainActor.assumeIsolated { link?.invalidate() }
+        MainActor.assumeIsolated { Self.invalidate(link) }
     }
 }

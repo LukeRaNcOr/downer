@@ -39,7 +39,7 @@ private struct LinkDropTarget: ViewModifier {
                     .allowsHitTesting(false)
                     .animation(Motion.quick, value: targeted)
             }
-            .onChange(of: targeted) { _, inside in if inside { Haptics.tick() } }
+            .onChangeCompat(of: targeted) { _, inside in if inside { Haptics.tick() } }
             .accessibilityAction(named: Text("Add link from clipboard")) {
                 if let text = NSPasteboard.general.string(forType: .string) { perform(text) }
             }

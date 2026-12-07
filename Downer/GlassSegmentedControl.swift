@@ -58,7 +58,7 @@ struct GlassSegmentedControl<Value: Hashable>: View {
             GeometryReader { proxy in
                 Color.clear
                     .onAppear { trackWidth = proxy.size.width }
-                    .onChange(of: proxy.size.width) { _, width in trackWidth = width }
+                    .onChangeCompat(of: proxy.size.width) { _, width in trackWidth = width }
             }
         )
         .background(TrackpadScrollRegion(handlers: scrollHandlers))
@@ -67,7 +67,7 @@ struct GlassSegmentedControl<Value: Hashable>: View {
             position = CGFloat(selectedIndex)
             driver.onUpdate = { position = $0 }
         }
-        .onChange(of: selection) { _, _ in
+        .onChangeCompat(of: selection) { _, _ in
             // changed from outside (not by us): glide to it
             if !panning, !driver.isRunning, abs(position - CGFloat(selectedIndex)) > 0.01 {
                 animate(to: CGFloat(selectedIndex), velocity: 0)

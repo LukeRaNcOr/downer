@@ -1,0 +1,60 @@
+# Builds a universal, ad-hoc signed Downer.app that runs on macOS 13 Ventura and later,
+# and attaches it to the run as "Downer-macOS13" (Actions → this run → Artifacts).
+# Run it from the Actions tab ("Run workflow") or by pushing to the macos13-support branch.
+# Uses no secrets. The ad-hoc signature is for personal use: it is not notarized.
+name: Build for macOS 13
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [macos13-support]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Downer.app (macOS 13+)
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Show the toolchain
+        run: xcodebuild -version && swift --version
+
+      - name: Build (Release, universal)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project Downer.xcodeproj -scheme Downer -configuration Release \
+            -destination 'generic/platform=macOS' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            -skipPackagePluginValidation -skipMacroValidation \
+            ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
+            > "$RUNNER_TEMP/build.log" 2>&1 || {
+              echo "::group::Errors"; grep -E "error:" "$RUNNER_TEMP/build.log" | sort -u | head -100; echo "::endgroup::"
+              tail -n 80 "$RUNNER_TEMP/build.log"; exit 1; }
+          grep -E "warning: .*(available|deprecated)" "$RUNNER_TEMP/build.log" | sort -u | head -50 || true
+
+      - name: Check it targets macOS 13
+        run: |
+          APP="$RUNNER_TEMP/dd/Build/Products/Release/Downer.app"
+          /usr/libexec/PlistBuddy -c "Print :LSMinimumSystemVersion" "$APP/Contents/Info.plist" | tee /dev/stderr | grep -qx "13.0"
+          vtool -show-build "$APP/Contents/MacOS/Downer" | grep -E "minos|architecture"
+          lipo -archs "$APP/Contents/MacOS/Downer"
+          codesign --verify --deep --strict "$APP"
+
+      - name: Package
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          ditto -c -k --keepParent "$RUNNER_TEMP/dd/Build/Products/Release/Downer.app" "$RUNNER_TEMP/out/Downer-macOS13.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Downer-macOS13
+          path: ${{ runner.temp }}/out/Downer-macOS13.zip
+          if-no-files-found: error

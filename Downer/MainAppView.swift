@@ -105,7 +105,7 @@ struct MainAppView: View {
                 TitleBarRow(title: "Downer") {
                     HStack(spacing: 8) {
                         UpdateBadge()
-                        SettingsLink {
+                        OpenSettingsLink {
                             Image(systemName: "slider.horizontal.3")
                                 .font(.system(size: 14, weight: .medium))
                                 .foregroundStyle(.primary)
@@ -142,7 +142,7 @@ struct MainAppView: View {
                 )
             }
             .padding(14)
-            .onChange(of: dl.needsTray) { _, needs in
+            .onChangeCompat(of: dl.needsTray) { _, needs in
                 if !needs { trayExpansion = 0 }
             }
 
@@ -183,7 +183,7 @@ struct MainAppView: View {
         .animation(Motion.standard(reduce: reduceMotion), value: singleChoice?.id)
         .linkDrop { dl.add($0) }
         .tint(Brand.red)
-        .onChange(of: downloadType.wrappedValue) { oldType, newType in
+        .onChangeCompat(of: downloadType.wrappedValue) { oldType, newType in
             if newType != .audio {
                 selectedAudioFormat = "source"
             }
@@ -205,7 +205,7 @@ struct MainAppView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                SettingsLink { Text("Set up") }
+                OpenSettingsLink { Text("Set up") }
                     .buttonStyle(PillButtonStyle())
             }
             .padding(.leading, 14)
@@ -237,7 +237,7 @@ struct MainAppView: View {
                     Button("Open Settings") { FullDiskAccess.openSettings() }
                         .buttonStyle(PillButtonStyle())
                 } else {
-                    SettingsLink { Text("Open Settings") }
+                    OpenSettingsLink { Text("Open Settings") }
                         .buttonStyle(PillButtonStyle())
                 }
             }
@@ -506,7 +506,7 @@ struct MainAppView: View {
                 HStack(spacing: 9) {
                     Image(systemName: cancels ? "xmark" : (addsToQueue ? "plus" : "arrow.down"))
                         .font(.system(size: 15, weight: .bold))
-                        .contentTransition(.symbolEffect(.replace))
+                        .symbolReplaceTransition()
                     Text(cancels ? "Cancel Download" : (addsToQueue ? "Add to Queue" : "Download"))
                         .contentTransition(.opacity)
                 }
